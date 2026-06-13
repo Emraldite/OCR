@@ -45,8 +45,21 @@
         </div>
 
         <label for="serialInput">Detected serial</label>
-        <input id="serialInput" type="text" inputmode="latin-prose" autocomplete="off" placeholder="Serial appears here" />
-        <p id="validationMessage" class="helper">Capture the iPad About screen. Align “Serial Number” inside the guide.</p>
+        <input
+          id="serialInput"
+          type="text"
+          inputmode="latin-prose"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Serial appears here"
+        />
+        <p id="validationMessage" class="helper">Capture the iPad About screen. Align "Serial Number" inside the guide.</p>
+
+        <details class="ocr-debug">
+          <summary>Raw OCR text</summary>
+          <pre id="rawOcrText">No OCR text yet.</pre>
+        </details>
 
         <div class="actions split">
           <button id="saveButton" type="button" disabled>Confirm & save</button>
@@ -66,4 +79,3 @@
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-

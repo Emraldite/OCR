@@ -20,7 +20,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -53,6 +54,10 @@ input {
   padding: 0 14px;
   color: #182127;
   background: #ffffff;
+}
+
+#serialInput {
+  text-transform: uppercase;
 }
 
 label {
@@ -216,6 +221,31 @@ progress {
   color: #a32020;
 }
 
+.ocr-debug {
+  margin-top: 12px;
+  border-top: 1px solid #e2e8e4;
+  padding-top: 12px;
+}
+
+.ocr-debug summary {
+  color: #46565d;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ocr-debug pre {
+  overflow: auto;
+  max-height: 180px;
+  margin: 10px 0 0;
+  border-radius: 8px;
+  padding: 12px;
+  color: #182127;
+  background: #f5f7f2;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
 .split {
   grid-template-columns: 1fr;
 }
@@ -244,4 +274,3 @@ progress {
     grid-template-columns: 1fr 1fr;
   }
 }
-

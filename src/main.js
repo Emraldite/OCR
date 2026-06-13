@@ -19,6 +19,7 @@ const els = {
   ocrStatus: document.querySelector('#ocrStatus'),
   ocrProgress: document.querySelector('#ocrProgress'),
   serialInput: document.querySelector('#serialInput'),
+  rawOcrText: document.querySelector('#rawOcrText'),
   validationMessage: document.querySelector('#validationMessage'),
   lastSaved: document.querySelector('#lastSaved'),
   startCameraButton: document.querySelector('#startCameraButton'),
@@ -65,8 +66,9 @@ function resetForNextScan(message = 'Ready for next scan.') {
   els.serialInput.value = '';
   els.ocrProgress.value = 0;
   els.ocrStatus.textContent = message;
+  els.rawOcrText.textContent = 'No OCR text yet.';
   els.saveButton.disabled = true;
-  setValidation('Align “Serial Number” inside the guide, then capture.');
+  setValidation('Align "Serial Number" inside the guide, then capture.');
 }
 
 function buildScan(status) {
@@ -101,6 +103,11 @@ els.cartInput.value = getCart();
 els.cartInput.addEventListener('input', () => setCart(els.cartInput.value));
 
 els.serialInput.addEventListener('input', () => {
+  const upperSerial = els.serialInput.value.toUpperCase();
+  if (els.serialInput.value !== upperSerial) {
+    els.serialInput.value = upperSerial;
+  }
+
   const validation = validateSerial(els.serialInput.value);
   els.saveButton.disabled = !validation.valid;
   setValidation(validation.valid ? 'Serial format looks valid.' : validation.reason, !validation.valid);
@@ -134,6 +141,7 @@ els.captureButton.addEventListener('click', async () => {
     });
 
     latestOcrText = result.text;
+    els.rawOcrText.textContent = latestOcrText.trim() || 'OCR returned no readable text.';
     const parsed = parseSerialText(result.text);
     latestConfidence = parsed.confidence;
     latestSource = parsed.source;
@@ -145,7 +153,9 @@ els.captureButton.addEventListener('click', async () => {
     }
 
     els.saveButton.disabled = !parsed.valid;
-    els.ocrStatus.textContent = parsed.valid ? 'Confirm serial before saving.' : 'Serial not found.';
+    els.ocrStatus.textContent = parsed.valid
+      ? `Confirm serial (${parsed.source}, ${Math.round(parsed.confidence * 100)}%).`
+      : 'Serial not found. Check raw OCR text.';
     setValidation(parsed.message, !parsed.valid);
   } catch (error) {
     els.ocrStatus.textContent = 'OCR failed';
@@ -176,4 +186,3 @@ window.addEventListener('pagehide', () => {
 });
 
 updateSavedUi();
-
