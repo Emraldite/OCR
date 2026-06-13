@@ -17,6 +17,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  touch-action: manipulation;
 }
 
 button,
@@ -34,6 +35,7 @@ button {
   background: #165d59;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 button:disabled {
