@@ -13,6 +13,11 @@ export async function runOcr(sourceCanvas, onProgress) {
   });
 
   try {
+    await worker.setParameters({
+      tessedit_pageseg_mode: '7',
+      tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 :/#-',
+      preserve_interword_spaces: '1',
+    });
     onProgress?.(0.1);
     const result = await worker.recognize(preparedCanvas);
     onProgress?.(1);
@@ -56,12 +61,12 @@ function preprocessForOcr(sourceCanvas) {
 function getCenterCrop(canvas) {
   const width = canvas.width;
   const height = canvas.height;
-  const cropWidth = Math.round(width * 0.86);
-  const cropHeight = Math.round(height * 0.64);
+  const cropWidth = Math.round(width * 0.92);
+  const cropHeight = Math.round(height * 0.26);
 
   return {
     x: Math.round((width - cropWidth) / 2),
-    y: Math.round(height * 0.18),
+    y: Math.round(height * 0.37),
     width: cropWidth,
     height: cropHeight,
   };
@@ -70,14 +75,14 @@ function getCenterCrop(canvas) {
 function boostTextContrast(data) {
   for (let index = 0; index < data.length; index += 4) {
     const gray = data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114;
-    const contrasted = clamp((gray - 128) * 1.45 + 128);
-    data[index] = contrasted;
-    data[index + 1] = contrasted;
-    data[index + 2] = contrasted;
+    const contrasted = clamp((gray - 128) * 1.75 + 128);
+    const thresholded = contrasted > 150 ? 255 : 0;
+    data[index] = thresholded;
+    data[index + 1] = thresholded;
+    data[index + 2] = thresholded;
   }
 }
 
 function clamp(value) {
   return Math.max(0, Math.min(255, value));
 }
-

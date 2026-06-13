@@ -34,8 +34,7 @@
 
       <section class="actions" aria-label="Scanner controls">
         <button id="startCameraButton" type="button">Start camera</button>
-        <button id="captureButton" type="button" disabled>Capture</button>
-        <button id="retakeButton" type="button" class="secondary" disabled>Retake</button>
+        <button id="captureButton" type="button" disabled>Capture / retake</button>
       </section>
 
       <section class="result-panel" aria-label="OCR result">
@@ -67,13 +66,19 @@
         </div>
       </section>
 
-      <section class="export-panel" aria-label="Saved scans">
-        <div>
-          <h2>Saved scans</h2>
-          <p id="lastSaved">No scans saved yet.</p>
+      <section class="scan-list-panel" aria-label="Scanned serials">
+        <div class="list-header">
+          <h2>Scanned serials</h2>
+          <button id="cancelSelectButton" type="button" class="text-button" hidden>Cancel</button>
         </div>
-        <button id="exportButton" type="button" class="secondary" disabled>Export CSV</button>
+        <ul id="scanList" class="scan-list"></ul>
+        <div id="deleteBar" class="delete-bar" hidden>
+          <span id="selectedCount">0 selected</span>
+          <button id="deleteSelectedButton" type="button" class="danger">Delete</button>
+        </div>
       </section>
+
+      <button id="exportButton" type="button" class="export-button" disabled>Export CSV</button>
     </main>
 
     <script type="module" src="/src/main.js"></script>

@@ -4,6 +4,7 @@ import { runOcr } from './modules/ocr.js';
 import { parseSerialText, validateSerial } from './modules/parser.js';
 import {
   addScan,
+  deleteScansByIndexes,
   exportScansCsv,
   getCart,
   getScans,
@@ -21,12 +22,15 @@ const els = {
   serialInput: document.querySelector('#serialInput'),
   rawOcrText: document.querySelector('#rawOcrText'),
   validationMessage: document.querySelector('#validationMessage'),
-  lastSaved: document.querySelector('#lastSaved'),
+  scanList: document.querySelector('#scanList'),
+  deleteBar: document.querySelector('#deleteBar'),
+  selectedCount: document.querySelector('#selectedCount'),
   startCameraButton: document.querySelector('#startCameraButton'),
   captureButton: document.querySelector('#captureButton'),
-  retakeButton: document.querySelector('#retakeButton'),
   saveButton: document.querySelector('#saveButton'),
   manualSaveButton: document.querySelector('#manualSaveButton'),
+  cancelSelectButton: document.querySelector('#cancelSelectButton'),
+  deleteSelectedButton: document.querySelector('#deleteSelectedButton'),
   exportButton: document.querySelector('#exportButton'),
 };
 
@@ -35,23 +39,108 @@ let latestOcrText = '';
 let latestConfidence = 0;
 let latestSource = 'manual';
 let isProcessing = false;
+let isSelectMode = false;
+let selectedScanIndexes = new Set();
 
 function setBusy(nextBusy) {
   isProcessing = nextBusy;
   els.captureButton.disabled = nextBusy || !cameraStream;
   els.startCameraButton.disabled = nextBusy;
-  els.retakeButton.disabled = nextBusy || !cameraStream;
 }
 
 function updateSavedUi() {
   const scans = getScans();
   els.scanCount.textContent = String(scans.length);
   els.exportButton.disabled = scans.length === 0;
+  renderScanList(scans);
+}
 
-  const lastScan = scans.at(-1);
-  els.lastSaved.textContent = lastScan
-    ? `${lastScan.serial} saved from ${lastScan.cart || 'no cart'}`
-    : 'No scans saved yet.';
+function renderScanList(scans) {
+  els.scanList.innerHTML = '';
+  els.cancelSelectButton.hidden = !isSelectMode;
+  els.deleteBar.hidden = !isSelectMode;
+  els.selectedCount.textContent = `${selectedScanIndexes.size} selected`;
+  els.deleteSelectedButton.disabled = selectedScanIndexes.size === 0;
+
+  if (scans.length === 0) {
+    const emptyRow = document.createElement('li');
+    emptyRow.className = 'empty-row';
+    emptyRow.textContent = 'No serials scanned yet.';
+    els.scanList.append(emptyRow);
+    return;
+  }
+
+  scans.forEach((scan, index) => {
+    const row = document.createElement('li');
+    row.className = 'scan-row';
+    row.classList.toggle('selected', selectedScanIndexes.has(index));
+    row.dataset.index = String(index);
+
+    const serial = document.createElement('span');
+    serial.className = 'scan-serial';
+    serial.textContent = scan.serial;
+
+    const confidence = document.createElement('span');
+    confidence.className = 'scan-confidence';
+    confidence.textContent = `${Math.round(Number(scan.confidence || 0) * 100)}%`;
+
+    row.append(serial, confidence);
+    attachSelectionGestures(row, index);
+    els.scanList.append(row);
+  });
+}
+
+function attachSelectionGestures(row, index) {
+  let holdTimer = null;
+  let startX = 0;
+  let didLongPress = false;
+
+  row.addEventListener('pointerdown', (event) => {
+    startX = event.clientX;
+    didLongPress = false;
+    holdTimer = window.setTimeout(() => {
+      didLongPress = true;
+      enterSelectMode(index);
+    }, 450);
+  });
+
+  row.addEventListener('pointerup', (event) => {
+    if (holdTimer) window.clearTimeout(holdTimer);
+    if (didLongPress) return;
+
+    if (Math.abs(event.clientX - startX) > 55) {
+      enterSelectMode(index);
+      return;
+    }
+
+    if (isSelectMode) toggleSelectedScan(index);
+  });
+
+  row.addEventListener('pointercancel', () => {
+    if (holdTimer) window.clearTimeout(holdTimer);
+  });
+}
+
+function enterSelectMode(index) {
+  isSelectMode = true;
+  selectedScanIndexes.add(index);
+  updateSavedUi();
+}
+
+function toggleSelectedScan(index) {
+  if (selectedScanIndexes.has(index)) {
+    selectedScanIndexes.delete(index);
+  } else {
+    selectedScanIndexes.add(index);
+  }
+
+  updateSavedUi();
+}
+
+function exitSelectMode() {
+  isSelectMode = false;
+  selectedScanIndexes = new Set();
+  updateSavedUi();
 }
 
 function setValidation(message, isError = false) {
@@ -95,6 +184,7 @@ function saveCurrentScan(status) {
 
   els.serialInput.value = serial;
   addScan(buildScan(status));
+  exitSelectMode();
   updateSavedUi();
   resetForNextScan(`${serial} saved.`);
 }
@@ -119,7 +209,6 @@ els.startCameraButton.addEventListener('click', async () => {
     cameraStream = await startCamera(els.video);
     els.cameraStatus.textContent = 'Camera ready';
     els.captureButton.disabled = false;
-    els.retakeButton.disabled = false;
   } catch (error) {
     els.cameraStatus.textContent = 'Camera failed';
     setValidation(error.message, true);
@@ -165,11 +254,16 @@ els.captureButton.addEventListener('click', async () => {
   }
 });
 
-els.retakeButton.addEventListener('click', () => resetForNextScan('Retake ready.'));
 els.saveButton.addEventListener('click', () => saveCurrentScan('confirmed'));
 els.manualSaveButton.addEventListener('click', () => {
   latestSource = latestSource === 'manual' ? 'manual-entry' : latestSource;
   saveCurrentScan('manual');
+});
+
+els.cancelSelectButton.addEventListener('click', exitSelectMode);
+els.deleteSelectedButton.addEventListener('click', () => {
+  deleteScansByIndexes([...selectedScanIndexes]);
+  exitSelectMode();
 });
 
 els.exportButton.addEventListener('click', () => {

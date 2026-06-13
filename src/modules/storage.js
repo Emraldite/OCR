@@ -25,6 +25,12 @@ export function addScan(scan) {
   localStorage.setItem(SCANS_KEY, JSON.stringify(scans));
 }
 
+export function deleteScansByIndexes(indexes) {
+  const indexesToDelete = new Set(indexes);
+  const scans = getScans().filter((_, index) => !indexesToDelete.has(index));
+  localStorage.setItem(SCANS_KEY, JSON.stringify(scans));
+}
+
 export function exportScansCsv() {
   const rows = [CSV_COLUMNS, ...getScans().map((scan) => CSV_COLUMNS.map((column) => scan[column] ?? ''))];
   const csv = rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');

@@ -75,7 +75,7 @@ label {
 }
 
 .top-panel,
-.export-panel {
+.list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,14 +127,15 @@ h2 {
 .field-row,
 .scanner,
 .result-panel,
-.export-panel {
+.scan-list-panel,
+.export-button {
   margin-top: 16px;
 }
 
 .scanner {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 16 / 9;
   border-radius: 8px;
   background: #101619;
 }
@@ -147,7 +148,7 @@ video {
 
 .viewfinder {
   position: absolute;
-  inset: 18% 7% 18%;
+  inset: 38% 4% 36%;
   border: 2px solid rgba(255, 255, 255, 0.9);
   border-radius: 8px;
   box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.26);
@@ -156,9 +157,10 @@ video {
 
 .viewfinder span {
   position: absolute;
-  right: 14px;
-  bottom: 12px;
-  width: 42%;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  width: auto;
   height: 2px;
   background: #f3c84b;
 }
@@ -183,13 +185,8 @@ video {
   margin-top: 12px;
 }
 
-.actions button:first-child:nth-last-child(3),
-.actions button:first-child:nth-last-child(3) ~ button {
-  grid-column: span 1;
-}
-
 .result-panel,
-.export-panel {
+.scan-list-panel {
   border: 1px solid #cdd9d1;
   border-radius: 8px;
   padding: 14px;
@@ -250,10 +247,70 @@ progress {
   grid-template-columns: 1fr;
 }
 
-.export-panel p {
-  margin: 6px 0 0;
+.scan-list {
+  overflow-y: auto;
+  max-height: 260px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scan-row,
+.empty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-top: 1px solid #e2e8e4;
+  gap: 12px;
+}
+
+.scan-row {
+  cursor: pointer;
+  user-select: none;
+}
+
+.scan-row.selected {
+  background: #e7f1ed;
+}
+
+.scan-serial {
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+
+.scan-confidence {
+  min-width: 54px;
+  text-align: right;
   color: #46565d;
-  line-height: 1.35;
+  font-weight: 800;
+}
+
+.empty-row {
+  color: #647178;
+}
+
+.delete-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.text-button {
+  min-height: auto;
+  padding: 0;
+  color: #165d59;
+  background: transparent;
+}
+
+button.danger {
+  background: #a32020;
+}
+
+.export-button {
+  width: 100%;
 }
 
 @media (min-width: 680px) {
@@ -262,12 +319,11 @@ progress {
   }
 
   .scanner {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 20 / 7;
   }
 
-  .actions,
-  .split {
-    grid-template-columns: repeat(3, 1fr);
+  .actions {
+    grid-template-columns: 1fr 1fr;
   }
 
   .split {
