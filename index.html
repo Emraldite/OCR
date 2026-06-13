@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iPad Serial Scanner</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-panel" aria-label="Scan setup">
+        <div>
+          <p class="eyebrow">iPad inventory</p>
+          <h1>Serial Scanner</h1>
+        </div>
+        <div class="scan-count">
+          <span id="scanCount">0</span>
+          <small>saved</small>
+        </div>
+      </section>
+
+      <section class="field-row" aria-label="Cart or location">
+        <label for="cartInput">Cart / location</label>
+        <input id="cartInput" type="text" inputmode="text" autocomplete="off" placeholder="Cart 3" />
+      </section>
+
+      <section class="scanner" aria-label="Camera scanner">
+        <video id="cameraPreview" playsinline muted autoplay></video>
+        <canvas id="captureCanvas" hidden></canvas>
+        <div class="viewfinder" aria-hidden="true">
+          <span></span>
+        </div>
+        <p id="cameraStatus" class="status-pill">Camera not started</p>
+      </section>
+
+      <section class="actions" aria-label="Scanner controls">
+        <button id="startCameraButton" type="button">Start camera</button>
+        <button id="captureButton" type="button" disabled>Capture</button>
+        <button id="retakeButton" type="button" class="secondary" disabled>Retake</button>
+      </section>
+
+      <section class="result-panel" aria-label="OCR result">
+        <div class="progress-row">
+          <span id="ocrStatus">Ready to scan</span>
+          <progress id="ocrProgress" value="0" max="1"></progress>
+        </div>
+
+        <label for="serialInput">Detected serial</label>
+        <input id="serialInput" type="text" inputmode="latin-prose" autocomplete="off" placeholder="Serial appears here" />
+        <p id="validationMessage" class="helper">Capture the iPad About screen. Align “Serial Number” inside the guide.</p>
+
+        <div class="actions split">
+          <button id="saveButton" type="button" disabled>Confirm & save</button>
+          <button id="manualSaveButton" type="button" class="secondary">Save manual entry</button>
+        </div>
+      </section>
+
+      <section class="export-panel" aria-label="Saved scans">
+        <div>
+          <h2>Saved scans</h2>
+          <p id="lastSaved">No scans saved yet.</p>
+        </div>
+        <button id="exportButton" type="button" class="secondary" disabled>Export CSV</button>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
