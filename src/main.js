@@ -230,7 +230,7 @@ els.captureButton.addEventListener('click', async () => {
     });
 
     latestOcrText = result.text;
-    els.rawOcrText.textContent = latestOcrText.trim() || 'OCR returned no readable text.';
+    els.rawOcrText.textContent = formatOcrDebug(result);
     const parsed = parseSerialText(result.text);
     latestConfidence = parsed.confidence;
     latestSource = parsed.source;
@@ -280,3 +280,15 @@ window.addEventListener('pagehide', () => {
 });
 
 updateSavedUi();
+
+function formatOcrDebug(result) {
+  const bestText = result.text.trim() || 'OCR returned no readable text.';
+  const variantText = result.variants
+    .map((variant) => {
+      const text = variant.text.trim() || 'No readable text.';
+      return `[${variant.name}] confidence ${Math.round(variant.confidence)}\n${text}`;
+    })
+    .join('\n\n');
+
+  return `Best pass: ${result.variant}\n\n${bestText}\n\n--- All OCR passes ---\n${variantText}`;
+}
